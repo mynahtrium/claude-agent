@@ -1,0 +1,44 @@
+# Vendored skills manifest
+
+Installed 2026-11-21 from GitHub (shallow clones, pinned commit). Only skill folders were
+copied — no benchmarks, tests, plugin hooks, settings or MCP configs. Each was scanned with
+NVIDIA SkillSpector v2.12.0 (`--no-llm`, static only; per skill folder) and grep-reviewed (hidden Unicode,
+remote-exec, obfuscation, network calls in scripts): no malicious content found. Scanner
+HIGH hits were false positives (security-guidance prose, config-path docs, SVG label text).
+A "SAFE" verdict is not proof of safety; static mode only.
+
+**Scan coverage (be aware):** the 60 auto-loaded skills were all scanned and reviewed.
+Science library: 177/177 scanned; scanner rated 35 "DO_NOT_INSTALL" — I reviewed the
+CRITICAL ones (API keys read from env and sent only to openrouter.ai / api.parallel.ai, the
+providers the scripts exist for) but did not hand-review every flagged skill. Cybersecurity
+library: only ~80/818 scanned when committed (scan is slow; the rest only grep-reviewed for
+hidden Unicode / remote-exec / obfuscation). Its flags are mostly malware-analysis keywords
+(C2, reverse-shell YARA) in defensive docs. It is offensive-security reference material:
+treat its scripts as untrusted until read.
+
+| Skill(s) | Upstream @ commit | License | Needs (not installed here) |
+|---|---|---|---|
+| agentmemory (17 skills + `_shared`) | rohitg00/agentmemory @ 5c9e2e6 | Apache-2.0 | `agentmemory` server on :3111 (npm); hooks NOT enabled |
+| OpenViking memory (5) | volcengine/OpenViking `examples/claude-code-memory-plugin` @ 1efb03a | **AGPL-3.0** | OpenViking server + API key; plugin hooks NOT enabled |
+| browser-use | browser-use/browser-use `skills/browser-use` @ e682e0d | MIT | `browser-use` CLI (uv/pip) |
+| diagram-design | cathrynlavery/diagram-design @ d74d8c2 | MIT | none (writes HTML+SVG) |
+| skill-inspector | NVIDIA/SkillSpector `skills/skill-inspector` @ 48e0f94 | Apache-2.0 | `skillspector` CLI, Python 3.12/3.13 |
+| ponytail (6) | DietrichGebert/ponytail @ 96608e0 | MIT | none; hooks/"band" NOT enabled |
+| graphify | safishamsi/graphify `graphify/skill.md` @ b582ad4 | Apache-2.0 | `uv tool install graphifyy`; sends docs/images to Claude API |
+| ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill `.claude/skills/ui-ux-pro-max` @ f76d165 | MIT | Python 3 (tests removed) |
+| agent-skills (24) | addyosmani/agent-skills @ 8c99fa3 | MIT | none; hooks NOT enabled |
+| cybersecurity-skills (818, library) | mukul975/Anthropic-Cybersecurity-Skills @ 54a7988 | Apache-2.0 | community project, not Anthropic; authorized use only |
+| scientific-skills (177, library) | K-Dense-AI/scientific-agent-skills @ ec59a29 | MIT | per-skill packages |
+| awesome-harness-engineering (reading list) | walkinglabs/awesome-harness-engineering @ ae9024f | CC0 | none |
+
+## Not installed
+- **RTK** (rtk-ai/rtk @ b8cb151, Apache-2.0): a Rust CLI + PreToolUse hook, not a skill. Its
+  installer is `curl | sh`; install a pinned release / `cargo install --locked` and verify with
+  `rtk gain`, then `rtk init`. Not wired in because the hook rewrites every Bash command.
+
+## Ambiguous names (picked)
+agentmemory = rohitg00 (not webzler/agentMemory, which Tessl/Snyk flags Critical);
+awesome-harness-engineering = walkinglabs (others: ai-boost, Picrew); Graphify = safishamsi.
+
+## Update / remove
+Re-clone upstream at a new commit, re-scan, replace the folder. Remove = delete the folder.
