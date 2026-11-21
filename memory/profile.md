@@ -9,6 +9,6 @@ Never store secrets, tokens, passwords, or personal contact details.
 ## Hardware / Environment
 
 ## Tooling & Accounts
-- 2026-11-21 — Wants GitHub skill packs vendored in `.claude/skills` (see `.claude/SKILLS-MANIFEST.md`): agentmemory, OpenViking, browser-use, diagram-design, SkillSpector, ponytail, graphify, ui-ux-pro-max, addyosmani/agent-skills; cyber + scientific libs in `.claude/library`; RTK pending.
+- 2026-11-21 — Wants GitHub skill packs vendored in `.claude/skills` (see `.claude/SKILLS-MANIFEST.md`): agentmemory, OpenViking, browser-use, diagram-design, SkillSpector, ponytail, graphify, ui-ux-pro-max, addyosmani/agent-skills; cyber + scientific libs in `.claude/library`; pstack (michael-denyer/pstack-claude incl. thermo-nuclear review) in skills+agents; RTK pending.
 
 ## Projects / Context

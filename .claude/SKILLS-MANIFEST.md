@@ -42,3 +42,23 @@ awesome-harness-engineering = walkinglabs (others: ai-boost, Picrew); Graphify =
 
 ## Update / remove
 Re-clone upstream at a new commit, re-scan, replace the folder. Remove = delete the folder.
+
+## pstack (added 2026-11-21)
+
+Source: michael-denyer/pstack-claude @ 97d2ba2 (Claude Code port of Lauren Tan's
+[cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack); MIT, plus
+Cursor-team-kit/thermos MIT notices in `.claude/pstack/`). Includes
+`thermo-nuclear-code-quality-review`, `thermo-nuclear-review`, `thermos`.
+
+- 67 skills -> `.claude/skills/` (entry point: `poteto-mode`; help: `poteto-help`; setup: `setup-pstack`)
+- 4 agents -> `.claude/agents/` (`poteto-agent`, `comment-sicko`, `thermo-nuclear-review-subagent`, `thermo-nuclear-code-quality-review-subagent`)
+- hooks + `models.json` + licenses -> `.claude/pstack/` (**NOT wired**; reference only)
+- Scanned with SkillSpector (static): 59 SAFE, 5 CAUTION, 3 DO_NOT_INSTALL (poteto-mode,
+  statechart, reflect) — hits reviewed: git/gh commands in playbooks, config-path docs,
+  reflect reading local transcripts (no network). Grep review: no hidden Unicode, no remote-exec.
+
+Local modifications (only these): `recall` renamed `pstack-recall` (collides with agentmemory's
+`recall`); `pstack:<name>` namespace refs rewritten to bare `<name>` (no plugin namespace here).
+Needs: `bun` for poteto-mode/statechart scripts (`bun install --frozen-lockfile`), `gh` CLI for PR playbooks.
+Not wired: the SessionStart routing hook (needs plugin runtime env; would stack a second router on
+CLAUDE.md Rule 0). Repo CLAUDE.md rules take precedence over pstack.
