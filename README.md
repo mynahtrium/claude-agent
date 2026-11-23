@@ -46,3 +46,14 @@ memory/profile.md             persistent preferences + hardware profile
 claude plugin validate .claude/agents
 wc -l CLAUDE.md   # must stay < 160
 ```
+
+## Fleet: parallel Claude workers with a live sidebar
+
+- **Skill** `.claude/skills/tmux-fleet/`: a boss Claude session spawns worker Claude sessions as
+  tiled tmux panes, each named after its job (`fleet-spawn`). It coordinates them through Linear and
+  reviews and merges their work. `fleet-status` reports each agent's state (working, needs you, idle,
+  done) and its current activity as JSON.
+- **Mod** `plugins/fleet-sidebar/`: a sidebar beside the boss chat that lists every agent with what
+  it is doing. You answer prompts with a click or digit, message agents waiting for input, and peek
+  at their output, with no `tmux attach`. Install with
+  `/plugin install fleet-sidebar --marketplace mynahtrium/claude-agent`.

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# fleet-status — one JSON object per fleet agent (tmux session "fleet"), for the Fleet sidebar mod
+# and for the boss. Agents are panes tagged with the pane option @agent (their job name).
+#   {"name","pane","state","activity","issue","options":[{key,label}],"tail":[lines]}   state: working | needs-you | idle | exited
+set -u
+S="${FLEET_SESSION:-fleet}"
+tmux has-session -t "$S" 2>/dev/null || exit 0
+
+tmux list-panes -s -t "$S" -F '#{pane_id}#{@agent}#{@issue}#{pane_pid}#{pane_dead}' 2>/dev/null |
+while IFS=$'\x1f' read -r pane name issue ppid dead; do
+  [ -z "$name" ] && continue
+  text=$(tmux capture-pane -p -t "$pane" -S -40 2>/dev/null | sed 's/[[:space:]]*$//' | grep -v '^$')
+  tail15=$(printf '%s\n' "$text" | tail -15)
+  state=idle
+  # the pane runs `bash -c "claude …; exec bash"`: claude is alive while that shell has a child
+  if [ "$dead" = 1 ] || ! pgrep -P "$ppid" >/dev/null 2>&1; then
+    state=exited
+  elif q=$(printf '%s\n' "$tail15" | grep -nE 'Do you want|Would you like|❯ 1\. Yes|trust this folder|Choice \[|Press Enter to continue' | tail -1 | cut -d: -f1) && [ -n "$q" ] \
+       && ! printf '%s\n' "$tail15" | tail -n +"$((q + 1))" | grep -qE '^ *⏺ '; then
+    state=needs-you   # a question with no newer output after it
+  elif printf '%s\n' "$tail15" | grep -q 'esc to interrupt'; then
+    state=working
+  fi
+  # activity: the live spinner line if working, else the question, else the last tool/assistant line
+  activity=""
+  case "$state" in
+    working)   activity=$(printf '%s\n' "$tail15" | grep -E '^ *[^[:alnum:][:space:]]+ [A-Z][^…]{0,60}…' | tail -1) ;;
+    needs-you) activity=$(printf '%s\n' "$tail15" | grep -E 'Do you want|Would you like|trust this folder|Choice|Allow' | tail -1) ;;
+  esac
+  [ -z "$activity" ] && activity=$(printf '%s\n' "$text" | grep -E '^ *⏺ ' | tail -1)
+  [ -z "$activity" ] && [ "$state" = exited ] && activity="claude exited"
+  activity=$(printf '%s' "$activity" | sed -E 's/^[[:space:]⏺✻✶✳✢·*]+//' | cut -c1-160)
+  # numbered choices of a permission prompt / menu ("❯ 1. Yes", "  2. No"), and the last lines for peeking
+  options=""
+  [ "$state" = needs-you ] && options=$(printf '%s\n' "$tail15" | sed -nE 's/^[[:space:]│]*(❯[[:space:]]*)?([1-9])\.[[:space:]]+(.+[^[:space:]│])[[:space:]│]*$/\2\t\3/p' | cut -c1-90)
+  tail_txt=$(printf '%s\n' "$text" | grep -vE '^[[:space:]]*[─━]+[[:space:]]*$' | tail -12 | cut -c1-200)
+  jq -cn --arg name "$name" --arg pane "$pane" --arg state "$state" --arg activity "$activity" --arg issue "$issue" \
+    --arg options "$options" --arg tail "$tail_txt" \
+    '{name:$name, pane:$pane, state:$state, activity:$activity, issue:$issue,
+      options: ($options | split("\n") | map(select(length > 0) | split("\t") | {key: .[0], label: .[1]})),
+      tail: ($tail | split("\n"))}'
+done

@@ -62,3 +62,10 @@ Local modifications (only these): `recall` renamed `pstack-recall` (collides wit
 Needs: `bun` for poteto-mode/statechart scripts (`bun install --frozen-lockfile`), `gh` CLI for PR playbooks.
 Not wired: the SessionStart routing hook (needs plugin runtime env; would stack a second router on
 CLAUDE.md Rule 0). Repo CLAUDE.md rules take precedence over pstack.
+
+## Own skills and plugins (not vendored)
+
+| Skill / plugin | Path | Needs |
+|---|---|---|
+| tmux-fleet | `.claude/skills/tmux-fleet/` (SKILL.md, `fleet-spawn`, `fleet-status`) | tmux, jq, git; Linear MCP optional |
+| fleet-sidebar (mod) | `plugins/fleet-sidebar/` | the tmux-fleet skill in `~/.claude/skills/` |
