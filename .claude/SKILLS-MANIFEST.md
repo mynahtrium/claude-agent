@@ -86,3 +86,23 @@ files (tests, icons, `agents/openai.yaml`). Not the same as therealr2d2/elephant
 |---|---|---|
 | tmux-fleet | `.claude/skills/tmux-fleet/` (SKILL.md, `fleet-spawn`, `fleet-status`) | tmux, jq, git; Linear MCP optional |
 | fleet-sidebar (mod) | `plugins/fleet-sidebar/` | the tmux-fleet skill in `~/.claude/skills/` |
+
+## Agent Reach (added 2026-11-27)
+
+Source: Panniantong/Agent-Reach @ 8d9ecc1f55 (v1.6.1, MIT). Read-only internet access for agents
+(Twitter/X, Reddit, YouTube subtitles, GitHub, Bilibili, Xiaohongshu, LinkedIn/Boss jobs, V2EX, Xueqiu, RSS, web).
+
+- Installed: the **skill only** -> `.claude/skills/agent-reach/` (SKILL.md rendered from upstream
+  `SKILL_en.md` via its own `render_skill("en")`, plus `references/` and LICENSE). SkillSpector: 0 issues, SAFE.
+- **The CLI is NOT installed in this repo/container** — the skill is inert without it. Install pinned:
+  `uv tool install git+https://github.com/Panniantong/Agent-Reach@8d9ecc1f5521fe7d223cde782aaa4005695e2671` then `agent-reach doctor`.
+  Verified in a scratch venv only: installs, `agent-reach doctor` runs offline. No live channel was tested.
+- `agent-reach setup`/`add <channel>` pull in Node, uv, ffmpeg, a dedicated (CloakBrowser/Chrome) browser and
+  per-channel tools: heavy, so left for the user to run. Not recommended in the ephemeral cloud container.
+- CLI code audit (not vendored): no remote-exec, no telemetry. Scanner CRITICAL/HIGH hits reviewed = false
+  positives (loopback CDP call, proxy-env copy, an SSRF blocklist).
+- Privacy to know: anonymous public reads can route through **r.jina.ai** and search through **mcp.exa.ai**
+  (URLs/queries go to those third parties); transcription uses Groq/OpenAI only if you add your own key.
+  With the OpenCLI extension it can copy one site's cookies from your Chrome into its own browser profile
+  (only on your machine, only per site, only with the extension connected). ClawHub flags a *different
+  listing* of this skill as "suspicious patterns"; I found nothing to support that in the upstream source.
