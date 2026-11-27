@@ -62,3 +62,20 @@ Local modifications (only these): `recall` renamed `pstack-recall` (collides wit
 Needs: `bun` for poteto-mode/statechart scripts (`bun install --frozen-lockfile`), `gh` CLI for PR playbooks.
 Not wired: the SessionStart routing hook (needs plugin runtime env; would stack a second router on
 CLAUDE.md Rule 0). Repo CLAUDE.md rules take precedence over pstack.
+
+## Elephant-Goldfish Model / EGM (added 2026-11-27)
+
+Source: google/elephant-goldfish-model @ 46933754e6 (Apache-2.0; "not an officially supported
+Google product"). Design with context (elephant), review with fresh zero-context reviewers (goldfish).
+
+- 8 skills -> `.claude/skills/egm-*` (`egm-brainstorm`, `egm-draft`, `egm-review`, `egm-review-loop`,
+  `egm-resolve`, `egm-bootstrap`, `egm-drift-report`, `egm-lite`). They keep `disable-model-invocation: true`:
+  run them as `/egm-draft` etc.; the `Skill` tool refuses them, so to chain one, read its SKILL.md and follow it.
+- 10 agents -> `.claude/agents/egm-*` (8 read-only reviewers `Read/Grep/Glob` + `egm-synthesizer` + `egm-bootstrap-orchestrator`).
+  Reviewers use `omitClaudeMd: true` so CLAUDE.md stays out of their context (needs Claude Code >= 2.1.271).
+- Plugin-root mirror -> `.claude/egm/` (personas, docs, resources, license). No hooks, MCP or settings.
+- SkillSpector static scan: 5 SAFE, 3 CAUTION, 0 critical; hits = harness docs naming config paths. No hidden Unicode.
+
+Local modifications (only these): `${CLAUDE_PLUGIN_ROOT}` -> `.claude/egm` (skills path -> `.claude/skills`),
+`egm:egm-*` plugin namespace -> `egm-*`, `../../resources|docs/` links -> `../../egm/...`. Dropped host-specific
+files (tests, icons, `agents/openai.yaml`). Not the same as therealr2d2/elephant-goldfish-workflow-skill.
