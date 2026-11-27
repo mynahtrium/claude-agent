@@ -1,0 +1,8 @@
+{
+  "name": "fleet-sidebar",
+  "version": "0.2.0",
+  "description": "Live, interactive sidebar for tmux-fleet Claude workers: what each agent is doing, who needs you, and answer them in place",
+  "author": { "name": "mynahtrium" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

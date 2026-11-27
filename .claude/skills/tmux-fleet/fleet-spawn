@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# fleet-spawn NAME DIR MODEL EFFORT PROMPT_FILE [ISSUE]
+# Starts a Claude worker as a titled pane in the tiled "agents" window of tmux session "fleet".
+# NAME is the agent's job (e.g. shell-ui); it shows on the pane border and in the Fleet sidebar.
+set -euo pipefail
+name=$1 dir=$2 model=$3 effort=$4 prompt=$5 issue=${6:-}
+S=fleet
+cmd="claude --model $model --effort $effort \"\$(cat $(printf %q "$prompt"))\"; exec bash"
+if ! tmux has-session -t $S 2>/dev/null; then
+  pane=$(tmux new-session -d -s $S -n agents -c "$dir" -x 220 -y 60 -P -F '#{pane_id}' "bash -c $(printf %q "$cmd")")
+  tmux set -t $S pane-border-status top
+  tmux set -t $S pane-border-format ' #{?pane_active,#[bold],}#{@agent}#[default] #{?#{@issue},· #{@issue} ,}'
+  tmux set -t $S -w allow-set-title off 2>/dev/null || true
+  tmux set -t $S -w allow-rename off
+elif ! tmux list-windows -t $S -F '#{window_name}' | grep -qx agents; then
+  pane=$(tmux new-window -d -t $S: -n agents -c "$dir" -P -F '#{pane_id}' "bash -c $(printf %q "$cmd")")
+else
+  pane=$(tmux split-window -d -t $S:agents -c "$dir" -P -F '#{pane_id}' "bash -c $(printf %q "$cmd")")
+fi
+tmux set -p -t "$pane" @agent "$name"
+[ -n "$issue" ] && tmux set -p -t "$pane" @issue "$issue"
+tmux select-layout -t $S:agents tiled >/dev/null
+echo "$pane"

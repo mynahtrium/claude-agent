@@ -79,3 +79,10 @@ Google product"). Design with context (elephant), review with fresh zero-context
 Local modifications (only these): `${CLAUDE_PLUGIN_ROOT}` -> `.claude/egm` (skills path -> `.claude/skills`),
 `egm:egm-*` plugin namespace -> `egm-*`, `../../resources|docs/` links -> `../../egm/...`. Dropped host-specific
 files (tests, icons, `agents/openai.yaml`). Not the same as therealr2d2/elephant-goldfish-workflow-skill.
+
+## Own skills and plugins (not vendored)
+
+| Skill / plugin | Path | Needs |
+|---|---|---|
+| tmux-fleet | `.claude/skills/tmux-fleet/` (SKILL.md, `fleet-spawn`, `fleet-status`) | tmux, jq, git; Linear MCP optional |
+| fleet-sidebar (mod) | `plugins/fleet-sidebar/` | the tmux-fleet skill in `~/.claude/skills/` |
