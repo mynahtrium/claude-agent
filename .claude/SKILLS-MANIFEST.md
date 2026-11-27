@@ -106,3 +106,22 @@ Source: Panniantong/Agent-Reach @ 8d9ecc1f55 (v1.6.1, MIT). Read-only internet a
   With the OpenCLI extension it can copy one site's cookies from your Chrome into its own browser profile
   (only on your machine, only per site, only with the extension connected). ClawHub flags a *different
   listing* of this skill as "suspicious patterns"; I found nothing to support that in the upstream source.
+
+## Writing / voice, OSINT, network, animation (added 2026-11-27)
+
+All skill folders only (no hooks, plugin manifests, tests, MCP). SkillSpector static scan per skill; scanner
+HIGH hits reviewed = false positives (prose about dashes/AI tells, region clue text, SKILL.md cross-refs).
+
+| Skill(s) | Upstream @ commit | License | Notes |
+|---|---|---|---|
+| humanizer | blader/humanizer @ a32f244073 (v4.0.0) | MIT | text only |
+| caveman, ultracave, megacave, caveman-help, caveman-commit, caveman-review | JuliusBrussee/caveman @ e74a11ccdb | Apache-2.0 | text only. Turn on per session with `/caveman`; off with "stop caveman". Upstream's always-on SessionStart hook, statusline, agents, and `caveman-compress` (Python) were NOT installed |
+| geo-sleuth | Oldcircle/geo-sleuth @ ef9ba3a52e | MIT | photo geolocation; 27 scripts via `uv` inline deps (playwright, pillow, torch/transformers models from Hugging Face). **Uploads your photo to Baidu/Yandex reverse-image search** and calls map services via curl. Use on photos you may analyze, not to locate private individuals |
+| wifi-optimizer | iAmCorey/wifi-optimizer @ d3a53c1d50 | MIT | read-only probe by default (local ping + HTTPS timing to example.com / Cloudflare); router changes need your explicit authorization + rollback value. Only useful on a machine on the LAN, not in this cloud container |
+| reanimate | NiazMorshed2007/reanimate @ 3f7a55a298 | MIT | needs `bun`; `scripts/setup.sh` does `bun install` (lockfile) + `playwright install chromium` (~250 MB) when you run it. Copying animations from other sites: respect their rights |
+
+Already installed earlier: `arena` (from pstack) — no separate install needed.
+Scan: caveman* 0-1 issue SAFE; humanizer CAUTION (2 false-positive HIGH); wifi-optimizer SAFE;
+reanimate CAUTION (52% coverage, referenced-artifact notes); geo-sleuth scored 100/DO_NOT_INSTALL on 35 MEDIUM
+"code execution/data flow" items — I read the subprocess, host, and model-loading code (fixed curl/child-script calls,
+no trust_remote_code/pickle) and found nothing malicious.
