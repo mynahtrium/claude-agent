@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# fleet-setup — session options for the fleet: job names on pane borders, no title/rename by apps.
+set -u
+S="${FLEET_SESSION:-fleet}"
+tmux set -t "$S" pane-border-status top
+tmux set -t "$S" pane-border-format \
+  ' #{?pane_active,#[fg=#{@my_primary}]#[bold],#[fg=#{@my_on_surface_variant}]}#{?#{==:#{@role},boss},★ boss,#{@agent}}#[default]#{?#{@issue}, #[fg=#{@my_tertiary}]#{@issue}#[default],} '
+tmux set -t "$S" -w allow-set-title off 2>/dev/null || true
+tmux set -t "$S" -w allow-rename off

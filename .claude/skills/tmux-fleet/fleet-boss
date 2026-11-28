@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# fleet-boss [DIR] [-- CLAUDE_ARGS...]
+# Starts the boss Claude as the main pane of tmux session $FLEET_SESSION (default "fleet") (window "agents") and attaches.
+# Workers spawned later with fleet-spawn appear as panes to its right. Re-running attaches to the
+# running fleet instead of starting a second boss.
+set -euo pipefail
+S="${FLEET_SESSION:-fleet}"
+F=$(dirname "$(realpath "$0")")
+dir=$PWD
+if [ $# -gt 0 ] && [ "$1" != "--" ]; then dir=$(realpath "$1"); shift; fi
+[ "${1:-}" = "--" ] && shift
+args=""; for a in "$@"; do args+=" $(printf %q "$a")"; done
+
+attach() {
+  if [ -n "${TMUX:-}" ]; then tmux switch-client -t "$S:agents"; else exec tmux attach -t "$S:agents"; fi
+}
+
+if tmux has-session -t "$S" 2>/dev/null; then
+  if tmux list-panes -s -t "$S" -F '#{@role}' | grep -qx boss; then attach; exit; fi
+  echo "fleet-boss: session '$S' exists without a boss; adding one" >&2
+fi
+
+cmd="claude$args"   # pane closes when the boss exits
+if tmux has-session -t "$S" 2>/dev/null; then
+  if tmux list-windows -t "$S" -F '#{window_name}' | grep -qx agents; then
+    pane=$(tmux split-window -d -t "$S:agents" -c "$dir" -e "FLEET_SESSION=$S" -P -F '#{pane_id}' "bash -c $(printf %q "$cmd")")
+  else
+    pane=$(tmux new-window -d -t "$S:" -n agents -c "$dir" -e "FLEET_SESSION=$S" -P -F '#{pane_id}' "bash -c $(printf %q "$cmd")")
+  fi
+else
+  cols=$(tput cols 2>/dev/null || echo 220); lines=$(tput lines 2>/dev/null || echo 60)
+  pane=$(tmux new-session -d -s "$S" -n agents -c "$dir" -x "$cols" -y "$lines" -e "FLEET_SESSION=$S" -P -F '#{pane_id}' "bash -c $(printf %q "$cmd")")
+fi
+"$F/fleet-setup"
+tmux set -p -t "$pane" @role boss
+tmux select-pane -t "$pane"
+"$F/fleet-layout"
+attach

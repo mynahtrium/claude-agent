@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# fleet-layout — re-arranges the fleet window. With a boss pane (@role=boss), the boss is the big
+# left pane and the workers stack in a column on its right; without one, all panes are tiled.
+set -u
+S="${FLEET_SESSION:-fleet}"
+W="$S:agents"
+tmux has-session -t "$S" 2>/dev/null || exit 0
+boss=$(tmux list-panes -t "$W" -F '#{pane_id} #{@role}' 2>/dev/null | awk '$2=="boss"{print $1; exit}')
+if [ -n "$boss" ]; then
+  first=$(tmux list-panes -t "$W" -F '#{pane_id}' | head -1)
+  [ "$first" != "$boss" ] && tmux swap-pane -d -s "$boss" -t "$first"
+  tmux set -w -t "$W" main-pane-width 55%
+  tmux select-layout -t "$W" main-vertical >/dev/null
+else
+  tmux select-layout -t "$W" tiled >/dev/null
+fi

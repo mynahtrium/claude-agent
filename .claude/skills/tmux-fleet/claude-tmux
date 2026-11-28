@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# claude-tmux [CLAUDE_ARGS...] — what the interactive `claude` shell function runs.
+# Outside tmux, an interactive `claude` becomes a fleet boss: its own tmux session (named after the
+# directory) with Claude as the main pane, so workers it spawns with fleet-spawn appear beside it.
+# Passes straight through to the real claude when already in tmux, not on a terminal, or for
+# non-interactive uses (-p/--print, --version, --help, subcommands like `claude mcp`).
+real() { exec claude "$@"; }
+[ -n "${TMUX:-}" ] && real "$@"
+[ -t 0 ] && [ -t 1 ] || real "$@"
+command -v tmux >/dev/null || real "$@"
+case "${1:-}" in
+  mcp|config|update|doctor|install|plugin|plugins|migrate-installer|setup-token|agents|auth|remote-control) real "$@" ;;
+esac
+for a in "$@"; do
+  case "$a" in -p|--print|-v|--version|-h|--help) real "$@" ;; esac
+done
+base=$(basename "$PWD" | tr -c 'A-Za-z0-9_\n-' '-' | sed 's/^-*//'); [ -z "$base" ] && base=claude
+name="$base"; i=2
+while tmux has-session -t "=$name" 2>/dev/null; do name="$base-$i"; i=$((i + 1)); done
+FLEET_SESSION="$name" exec "$(dirname "$(realpath "$0")")/fleet-boss" "$PWD" -- "$@"
